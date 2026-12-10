@@ -5,6 +5,8 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import { useAuth } from '../../hooks/useAuth';
 
 export const AdminLogin: React.FC = () => {
@@ -15,6 +17,7 @@ export const AdminLogin: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   if (isAuthenticated) {
     return <Navigate to="/admin/projects" replace />;
@@ -110,17 +113,46 @@ export const AdminLogin: React.FC = () => {
                 <LockOutlinedIcon fontSize="small" />
               </div>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-zinc-600"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-zinc-600"
                 style={{
                   backgroundColor: 'var(--bg-secondary)',
                   borderColor: 'var(--border-color)',
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                aria-label={
+                  showPassword
+                    ? isRTL
+                      ? 'إخفاء كلمة المرور'
+                      : 'Hide password'
+                    : isRTL
+                      ? 'إظهار كلمة المرور'
+                      : 'Show password'
+                }
+                title={
+                  showPassword
+                    ? isRTL
+                      ? 'إخفاء كلمة المرور'
+                      : 'Hide password'
+                    : isRTL
+                      ? 'إظهار كلمة المرور'
+                      : 'Show password'
+                }
+              >
+                {showPassword ? (
+                  <VisibilityOffOutlinedIcon fontSize="small" />
+                ) : (
+                  <VisibilityOutlinedIcon fontSize="small" />
+                )}
+              </button>
             </div>
           </div>
 
