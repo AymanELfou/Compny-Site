@@ -131,16 +131,22 @@ export const ProjectsManager: React.FC = () => {
       });
       if (response.data?.url) {
         setImageUrl(response.data.url);
+      } else {
+        throw new Error('Invalid upload response');
       }
-    } catch {
-      // In offline/local mode, convert to base64 Data URL so the image displays perfectly
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setImageUrl(reader.result);
-        }
-      };
-      reader.readAsDataURL(file);
+    } catch (err: any) {
+      setImagePreview('');
+      setSelectedFileName('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      const msg =
+        err?.response?.data?.errors?.image?.[0] ||
+        err?.response?.data?.message ||
+        (isRTL
+          ? 'فشل رفع الصورة إلى الخادم. تأكد من الصلاحيات وحاول مجدداً.'
+          : 'Failed to upload image to server. Please try again.');
+      setUploadError(msg);
     } finally {
       setUploadingImage(false);
     }

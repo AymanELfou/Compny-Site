@@ -30,17 +30,8 @@ const DEFAULT_CONFIG: ChatbotConfig = {
   pricing_context: '',
 };
 
-function getStoredConfig(): ChatbotConfig {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : DEFAULT_CONFIG;
-  } catch {
-    return DEFAULT_CONFIG;
-  }
-}
-
 export function useChatbotConfig(autoFetch = true) {
-  const [config, setConfig] = useState<ChatbotConfig | null>(() => getStoredConfig());
+  const [config, setConfig] = useState<ChatbotConfig | null>(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,17 +41,12 @@ export function useChatbotConfig(autoFetch = true) {
     setLoading(true);
     setError(null);
     try {
+      localStorage.removeItem(STORAGE_KEY);
       const response = await api.get('/chatbot-config');
       const data = response.data?.data || response.data;
       setConfig(data);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch {
-        // ignore
-      }
-    } catch {
-      // Offline fallback: load from stored config
-      setConfig(getStoredConfig());
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Failed to load chatbot configuration from server.');
     } finally {
       setLoading(false);
     }
@@ -74,33 +60,16 @@ export function useChatbotConfig(autoFetch = true) {
       const response = await api.put('/chatbot-config', data);
       const updated = response.data?.data || response.data;
       setConfig(updated);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // ignore
-      }
       setSuccess('Configuration saved successfully');
       return updated;
-    } catch {
-      // Offline save fallback
-      const current = config || getStoredConfig();
-      const updated: ChatbotConfig = {
-        ...current,
-        ...data,
-        updated_at: new Date().toISOString(),
-      };
-      setConfig(updated);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // ignore
-      }
-      setSuccess('Configuration saved successfully');
-      return updated;
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || 'Failed to save chatbot configuration to server.';
+      setError(msg);
+      throw new Error(msg);
     } finally {
       setSaving(false);
     }
-  }, [config]);
+  }, []);
 
   useEffect(() => {
     if (autoFetch) {

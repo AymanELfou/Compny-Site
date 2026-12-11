@@ -128,37 +128,19 @@ export const ProjectsShowcase: React.FC<{
 
   const loadProjects = React.useCallback(async () => {
     try {
+      // Remove legacy browser-only projects cache so public pages always match server DB
+      try {
+        localStorage.removeItem('jbr_custom_projects')
+      } catch {
+        // ignore
+      }
+
       const res = await api.get('/projects?active_only=1')
       const remoteList = Array.isArray(res.data) ? res.data : res.data?.data || []
-      
-      let localList: any[] = []
-      try {
-        const raw = localStorage.getItem('jbr_custom_projects')
-        localList = raw ? JSON.parse(raw) : []
-      } catch {
-        localList = []
-      }
-
-      const mergedMap = new Map<string | number, any>()
-      remoteList.filter((p: any) => p.is_active !== false).forEach((p: any) => mergedMap.set(p.id, p))
-      localList.filter((p: any) => p.is_active !== false).forEach((p: any) => {
-        if (!mergedMap.has(p.id)) {
-          mergedMap.set(p.id, p)
-        }
-      })
-
-      const combined = Array.from(mergedMap.values())
-      setAllProjects(combined.map(mapApiProjectToItem))
+      const activeOnly = remoteList.filter((p: any) => p.is_active !== false)
+      setAllProjects(activeOnly.map(mapApiProjectToItem))
     } catch {
-      // Offline fallback: load from localStorage
-      try {
-        const raw = localStorage.getItem('jbr_custom_projects')
-        const localList: any[] = raw ? JSON.parse(raw) : []
-        const activeOnly = localList.filter((p: any) => p.is_active !== false)
-        setAllProjects(activeOnly.map(mapApiProjectToItem))
-      } catch {
-        setAllProjects([])
-      }
+      setAllProjects([])
     } finally {
       setLoading(false)
     }
@@ -172,11 +154,9 @@ export const ProjectsShowcase: React.FC<{
     }
 
     window.addEventListener('projects_updated', handleUpdate)
-    window.addEventListener('storage', handleUpdate)
 
     return () => {
       window.removeEventListener('projects_updated', handleUpdate)
-      window.removeEventListener('storage', handleUpdate)
     }
   }, [loadProjects])
 

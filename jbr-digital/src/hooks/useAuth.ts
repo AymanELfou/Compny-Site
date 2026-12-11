@@ -2,17 +2,34 @@ import { useState, useEffect, useCallback } from 'react';
 import api from '../lib/api';
 import type { AdminUser } from '../types/admin';
 
+const isValidToken = (value: string | null): value is string =>
+  Boolean(value && !value.startsWith('local-auth-token-'));
+
 export function useAuth() {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('admin_token'));
+  const [token, setToken] = useState<string | null>(() => {
+    const saved = localStorage.getItem('admin_token');
+    if (!isValidToken(saved)) {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_user');
+      return null;
+    }
+    return saved;
+  });
   const [user, setUser] = useState<AdminUser | null>(() => {
-    const saved = localStorage.getItem('admin_user');
-    return saved ? JSON.parse(saved) : null;
+    const savedToken = localStorage.getItem('admin_token');
+    if (!isValidToken(savedToken)) return null;
+    try {
+      const saved = localStorage.getItem('admin_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (token) {
+    if (isValidToken(token)) {
       localStorage.setItem('admin_token', token);
     } else {
       localStorage.removeItem('admin_token');
@@ -31,19 +48,10 @@ export function useAuth() {
       localStorage.setItem('admin_user', JSON.stringify(receivedUser));
       return true;
     } catch (err: any) {
-      if (
-        email.trim().toLowerCase() === 'admin@jbr-digital.qa' &&
-        password === 'admin123456!'
-      ) {
-        const fallbackUser = { id: 1, name: 'JBR Digital Admin', email: 'admin@jbr-digital.qa' };
-        const fallbackToken = 'local-auth-token-' + Date.now();
-        setToken(fallbackToken);
-        setUser(fallbackUser);
-        localStorage.setItem('admin_token', fallbackToken);
-        localStorage.setItem('admin_user', JSON.stringify(fallbackUser));
-        return true;
-      }
-      const message = err.response?.data?.message || 'Login failed. Please check your credentials.';
+      const message =
+        err.response?.data?.errors?.email?.[0] ||
+        err.response?.data?.message ||
+        'Login failed. Please check your credentials and server connection.';
       setError(message);
       return false;
     } finally {
