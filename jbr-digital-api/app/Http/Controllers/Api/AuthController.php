@@ -25,9 +25,7 @@ class AuthController extends Controller
             ]);
         }
 
-        // Revoke old tokens if any
-        $user->tokens()->delete();
-
+        // Create a token for this session/device without revoking other active admin sessions
         $token = $user->createToken('admin-token')->plainTextToken;
 
         return response()->json([

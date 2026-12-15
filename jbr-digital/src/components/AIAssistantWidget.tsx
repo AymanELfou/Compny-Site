@@ -194,7 +194,7 @@ export const AIAssistantWidget: React.FC = () => {
       id: 'welcome-1',
       sender: 'ai',
       text: isRTL
-        ? 'مرحباً بك في JBR Digital 🇶🇦 أنا مساعدك الذكي للإجابة عن خدماتنا البرمجية وتقدير تكلفة المشاريع وضمانات الجودة وتنسيق استشارتك التقنية'
+        ? 'مرحباً بك في JBR Digital 🇶🇦 أنا مساعدك الذكي ( جبر ) للإجابة عن خدماتنا البرمجية وتقدير تكلفة المشاريع وضمانات الجودة وتنسيق استشارتك التقنية'
         : 'Welcome to JBR Digital 🇶🇦 I am your AI Assistant I can answer questions about our software engineering services project scoping 99.9% uptime SLA and connecting directly with our technical team',
     },
   ]
