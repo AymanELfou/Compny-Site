@@ -115,4 +115,12 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Company Contact Form Destination
+    |--------------------------------------------------------------------------
+    */
+
+    'contact_email' => env('COMPANY_CONTACT_EMAIL', 'jbrdigitalsoftwareprograming@gmail.com'),
+
 ];

@@ -18,7 +18,9 @@ import {
 } from 'lucide-react'
 import WhatsAppIcon from '@mui/icons-material/WhatsApp'
 import { FlagQatar, FlagMorocco } from '../components/Flags'
+import { CountryFlagSelect } from '../components/CountryFlagSelect'
 import api from '../lib/api'
+import { ALL_COUNTRIES } from '../data/countries'
 
 const contactSchema = z.object({
   fullName: z
@@ -47,6 +49,7 @@ const Contact: React.FC = () => {
   const isRTL = i18n.language === 'ar'
   const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [selectedCountryCode, setSelectedCountryCode] = useState<string>('QA')
 
   useEffect(() => {
     document.title = isRTL
@@ -74,13 +77,20 @@ const Contact: React.FC = () => {
   })
 
   const selectedClientType = watch('clientType') || 'company'
+  const selectedCountry = ALL_COUNTRIES.find((c) => c.code === selectedCountryCode) || ALL_COUNTRIES[0]
 
   const onSubmit = async (data: ContactFormData) => {
     setSubmissionStatus('submitting')
     setErrorMessage(null)
 
+    const rawPhone = data.phone.trim()
+    const fullPhone =
+      rawPhone.startsWith('+') || rawPhone.startsWith('00')
+        ? rawPhone
+        : `${selectedCountry.dialCode} ${rawPhone}`
+
     try {
-      await api.post('/contact', data)
+      await api.post('/contact', { ...data, phone: fullPhone })
       setSubmissionStatus('submitted')
     } catch (err: any) {
       console.error('Contact form submission error:', err)
@@ -96,6 +106,7 @@ const Contact: React.FC = () => {
 
   const handleResetForm = () => {
     reset()
+    setSelectedCountryCode('QA')
     setErrorMessage(null)
     setSubmissionStatus('idle')
   }
@@ -268,15 +279,23 @@ const Contact: React.FC = () => {
                         <span className="text-[#EF4444] font-bold">*</span>
                         <span>{isRTL ? 'رقم الهاتف' : 'Phone Number'}</span>
                       </label>
-                      <input
-                        id="phone"
-                        type="tel"
-                        dir={isRTL ? (watch('phone') ? 'ltr' : 'rtl') : 'ltr'}
-                        placeholder={isRTL ? 'رقم الهاتف' : 'Phone Number'}
-                        {...register('phone')}
-                        aria-invalid={errors.phone ? 'true' : 'false'}
-                        className={`form-input text-start ${errors.phone ? 'border-[#EF4444]' : ''}`}
-                      />
+                      <div className="flex items-stretch gap-2" dir="ltr">
+                        <CountryFlagSelect
+                          value={selectedCountryCode}
+                          onChange={setSelectedCountryCode}
+                          isRTL={isRTL}
+                          hasError={Boolean(errors.phone)}
+                        />
+                        <input
+                          id="phone"
+                          type="tel"
+                          dir={isRTL ? (watch('phone') ? 'ltr' : 'rtl') : 'ltr'}
+                          placeholder={isRTL ? 'رقم الهاتف' : 'Phone Number'}
+                          {...register('phone')}
+                          aria-invalid={errors.phone ? 'true' : 'false'}
+                          className={`form-input flex-1 text-start ${errors.phone ? 'border-[#EF4444]' : ''}`}
+                        />
+                      </div>
                       {errors.phone && (
                         <p className="text-xs text-[#EF4444] mt-1.5 flex items-center gap-1" role="alert">
                           <AlertCircle size={13} />

@@ -604,9 +604,6 @@ export const ProjectsShowcase: React.FC<{
                     <h4 className="text-xs font-bold uppercase tracking-wider mb-1.5" style={{ color: 'var(--electric-blue)' }}>
                       {isRTL ? 'نطاق العمل والبنية البرمجية' : 'Architecture & Scope'}
                     </h4>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      {isRTL ? selectedProject.scopeAr : selectedProject.scopeEn}
-                    </p>
                   </div>
 
                   <div
